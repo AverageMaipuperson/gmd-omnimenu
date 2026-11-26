@@ -66,6 +66,11 @@
 #if GDPS == BANANA_GDPS
 #include "bananagdps/banana.cpp"
 #endif
+#include "hooks/BoomScrollLayer.cpp"
+#if GAME_VERSION >= GV_1_8
+#include "hooks/CCCircleWave.cpp"
+#endif
+#include "hooks/LoadingLayer.cpp"
 
 void initialize_hooks() {
     PlayLayer_om();
@@ -139,4 +144,9 @@ void initialize_hooks() {
 #if GAME_VERSION < GV_1_4
     SavedLevelsLayer_om();
 #endif
+    BoomScrollLayer_om();
+#if GAME_VERSION >= GV_1_8
+    CCCircleWave_om();
+#endif
+    LoadingLayer_om();
 }

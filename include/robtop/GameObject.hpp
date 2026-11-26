@@ -41,7 +41,12 @@ typedef enum {
 #if GAME_VERSION >= GV_1_6
     SpeedPortal, // apparently this type already exists in 1.6 for whatever reason
     BreakableBlock,
-    SecretCoin
+    SecretCoin,
+#endif
+#if GAME_VERSION >= GV_1_8
+    DualPortal,
+    UndualPortal, // how do you call it
+    Slope,
 #endif
 } GameObjectType;
 
@@ -73,7 +78,14 @@ public:
     virtual void setFlipX(bool);
     virtual void setFlipY(bool);
 };
-class GameObject : public CCSpritePlus {
+
+class OBB2D
+{
+    public:
+        // virtual cocos2d::CCRect getBoundingRect();
+};
+
+class GameObject : public CCSpritePlus, public OBB2D {
 #else
 class GameObject : public cocos2d::CCSprite {
 #endif
@@ -101,7 +113,14 @@ public:
     virtual cocos2d::CCRect getObjectRect();
     virtual cocos2d::CCRect getObjectRect(float scaleX, float scaleY);
     virtual cocos2d::CCRect getObjectRect2(float scaleX, float scaleY);
+#if GAME_VERSION >= GV_1_8
+    cocos2d::CCRect getOuterObjectRect();
+#endif
 
     int getObjectKey() const;
     int getType() const;
+    void setScaleModX(float);
+    void setScaleModY(float);
+    std::string getFrame() const;
+    bool getIsOriented() const;
 };

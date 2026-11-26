@@ -119,4 +119,10 @@
 /**/ #define zoom_bypass_max_1              0x149738 /**/ // EditorUI::zoomGameLayer
 /**/ #define zoom_bypass_max_2              0x149872 /**/ // EditorUI::zoomGameLayer
 /**/ #define zoom_bypass_min                0x149880 /**/ // EditorUI::zoomGameLayer
+
+/**/ #define grid_setup                     0x144f3a /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_vertical_line             0x145120 /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_vertical_line2            0x1450a8 /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_horizontal_line           0x145250 /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_horizontal_line2          0x1451d8 /**/ // DrawGridLayer::draw - movs r3,#0x96
 /*******************************************************/

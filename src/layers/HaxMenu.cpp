@@ -200,6 +200,7 @@ bool HaxMenu::init(CCLayer* referrer) {
     canSpoofPih = true;
 
     auto& hax = HaxManager::sharedState();
+    hax.menuOn = true;
 
     this->referrer = referrer;
     CCDirector* director = CCDirector::sharedDirector();
@@ -232,8 +233,7 @@ bool HaxMenu::init(CCLayer* referrer) {
         CCMoveTo::create(getDuration(), ccp(100.0f, winSize.height / 2)), 3
     ));
 
-    auto rightParent = CCNode::create(); // CustomScrollLayer::create();
-    addChild(rightParent);
+    auto rightParent = CustomScrollLayer::create(); // CustomScrollLayer::create();
     rightParent->setPosition(winSize.width + 100.f, winSize.height / 2);
     this->rightParent = rightParent;
     
@@ -241,6 +241,7 @@ bool HaxMenu::init(CCLayer* referrer) {
     rightParent->addChild(rightPanel);
     rightPanel->setPosition({0.f, 0.f});
     rightPanel->setScaleY(2.0f);
+    rightPanel->setTag(123456);
     this->rightPanel = rightPanel;
     
     rightParent->runAction(CCEaseOut::create(
@@ -259,6 +260,8 @@ bool HaxMenu::init(CCLayer* referrer) {
         CCMoveTo::create(getDuration(), ccp(winSize.width - 80.f, winSize.height / 2)), 3
     ));
     // modMenu->setPosition(ccp(winSize.width - 75, 0));
+
+    addChild(rightParent);
 
     addButton(" Player ", 14, 80, this, menu_selector(HaxMenu::onPlayer));
     addButton(" Visual ", 14, 60, this, menu_selector(HaxMenu::onVisual));
@@ -543,6 +546,7 @@ void HaxMenu::onImportData(CCObject* sender) {
     hax.saveSettingsToFile();
 
     CCDirector::sharedDirector()->replaceScene(LoadingLayer::scene());
+    hax.omniMenu = nullptr;
 }
 
 std::vector<Module*> getModulesBySC(ModuleSubcategory subcategory)
@@ -772,6 +776,7 @@ CCTextInputNode* HaxMenu::createTheInput(Module& module, CCPoint pos)
     input->setAllowedChars("0123456789.");
     input->setAnchorPoint({0, 0});
     input->setString(module.inputReference->c_str());
+    bool fucked = true;
 
     return input;
 }
@@ -1039,6 +1044,10 @@ void HaxMenu::onCategory(ModuleCategory category) {
     // CCLog("abcasdfasdadsfdas");
     // this->rightParent->m_height = height;
     // CCLog("abcasdfasdadsfdas");
+
+    // this->rightParent->calculateHeight(this->rightParent->getChildren()->count());
+    this->rightParent->m_height = height;
+    this->rightParent->setPositionY(winSize.height / 2);
 }
  // if you see this dm "dfdfdcsxxs" to scarfolk.resident on discord
 
@@ -1185,6 +1194,7 @@ void HaxMenu::onClose(CCObject* sender) {
         nullptr
     ));
     hax.respawnInput = nullptr;
+    hax.menuOn = false;
 }
 
 bool HaxMenu::ccTouchBegan(cocos2d::CCTouch* t, cocos2d::CCEvent*)

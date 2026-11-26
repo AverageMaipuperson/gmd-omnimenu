@@ -14,6 +14,7 @@ public:
     static HitboxLayer* create(PlayLayer* parent);
     bool init(PlayLayer* parent);
     virtual void draw() override;
+    void drawRotatedRect(GameObject* object, CCRect rect, float degrees);
 };
 class HitboxLayerEditor : public CCLayer {
 public:

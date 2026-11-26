@@ -129,5 +129,9 @@
 /**/ #define place_y_min                    0x147C7C /**/ // EditorUI::onCreateObject - 00 00 D2 42
 /**/ #define search_query_length_fix        0x116378 /**/ // BLX sprintf, GameToolbox::getResponse, "HTTP Status Code: %d, tag = %s"
 /**/ #define zoom_bypass_max                0x1472C6 /**/ // EditorUI::zoomGameLayer
-/**/ #define zoom_bypass_min                0x1472D8 /**/ // EditorUI::zoomGameLayer
+/**/ #define zoom_bypass_min                0x1472D8 /**/ // EditorUI::
+
+/**/ #define grid_setup                     0x14320a /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_vertical_line             0x143396 /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_horizontal_line           0x143488 /**/ // DrawGridLayer::draw - movs r3,#0x96
 /*******************************************************/

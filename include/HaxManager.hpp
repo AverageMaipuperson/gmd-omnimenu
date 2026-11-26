@@ -26,6 +26,9 @@
 #include <vector>
 #include <algorithm>
 #include <cmath>
+#include "fmod/fmod.h"
+#include "fmod/fmod.hpp"
+#include "fmod/fmod_android.h"
 
 enum class CheatIndicatorColor {
     Green,
@@ -78,6 +81,7 @@ enum ModuleID {
     LEVEL_SEARCH,
     HIDE_ATTEMPTS,
     HIDE_CHECKPOINT_BUTTONS,
+    HIDE_EDITOR_GRID,
     HIDE_END_SCREEN,
     HIDE_ICON_ON_EDITOR,
     HIDE_ICON_ON_PLAY,
@@ -162,6 +166,7 @@ enum ModuleID {
     SHOW_RESTART_BUTTON,
     SMART_START_POS,
     SPEEDHACK,
+    SPEEDHACK_MUSIC,
     START_POS_SWITCHER,
     SWEAR_FILTER_BYPASS,
     TABBIRUS,
@@ -277,6 +282,21 @@ public:
     int savedUserID;
     CCMenu* categoryMenu;
     std::vector<EditButtonBar*> createTabs;
+    bool editorFPL;
+    bool menuOn;
+
+    FMOD::System* fmodSystem = nullptr;
+    FMOD::Channel* bgmChannel = nullptr;
+    FMOD::Sound* bgmSound = nullptr;
+    std::map<std::string, FMOD::Sound*> sfxCache;
+    std::map<unsigned int, FMOD::Channel*> effectChannels;
+    unsigned int effectIdCounter = 0;
+    FMOD::Channel* sfxChannel = nullptr;
+    FMOD::Sound* sfxSound = nullptr; 
+    FMOD::Sound* cachedSound = nullptr;
+    JavaVM* jvm = nullptr;
+    FMOD::ChannelGroup* sfxGroup = nullptr;
+    FMOD::ChannelGroup* bgmGroup = nullptr;
 
     bool getModuleEnabled(ModuleID id) {
         return modules[id].enabled;
@@ -726,6 +746,8 @@ private:
                         }
                     }
                     CCDirector::sharedDirector()->getScheduler()->setTimeScale(hax.timeScale);
+                    if (hax.getModuleEnabled(ModuleID::SPEEDHACK_MUSIC))
+                        setChannelsPitch(hax.timeScale);
                     if (hax.timeScale != 1) hax.setCheating(true);
                 } else {
                     if (hax.pauseLayer && hax.speedInputWidget) {
@@ -733,8 +755,28 @@ private:
                         hax.speedInputWidget->setScale(0);
                     }
                     CCDirector::sharedDirector()->getScheduler()->setTimeScale(1);
+                    if (hax.getModuleEnabled(ModuleID::SPEEDHACK_MUSIC))
+                        setChannelsPitch(1);
                 }
-            });
+            },
+            ModuleSubcategory::None,
+            ModuleSubcategory::Speedhack
+        );
+
+        modules[ModuleID::SPEEDHACK_MUSIC] = Module(
+            "speedhack_music",
+            "Speedhack Music", 
+            "Makes the music change speed depending on the speedhack value.", 
+            false, ModuleCategory::Player, [](bool _){
+                HaxManager& hax = HaxManager::sharedState();
+                if (_ && hax.getModuleEnabled(ModuleID::SPEEDHACK))
+                    setChannelsPitch(hax.timeScale);
+                else
+                    setChannelsPitch(1);
+            },
+            ModuleSubcategory::Speedhack
+        );
+        
         modules[ModuleID::START_POS_SWITCHER] = Module(
             "start_pos_switcher",
             "Start Pos Switcher", 
@@ -918,12 +960,16 @@ private:
 
 
         // 16k fix code: https://github.com/cierra-kb/legacy-starry-sky/blob/main/src/modules/editor.cpp
-#if GAME_VERSION < GV_1_8
         modules[ModuleID::_16K_FIX] = Module(
             "16k_fix",
             "16K Fix (Read Desc)", 
+#if GAME_VERSION < GV_1_8
             "Fixes a bug where only 16,384 objects can render in the editor by culling the objects. (module by akqanile/Adelfa)\nNOTE: this can be potentially incompatible with vanilla layering, and makes the editor way laggier on dense levels.", 
+#else
+            "Fixes a bug where only 16,384 objects can render in the editor by culling the objects. (module by akqanile/Adelfa)\nNOTE: this can be potentially incompatible with vanilla layering, and makes the editor way laggier on dense levels. Editor playtesting might also break if you turn on this option.",
+#endif
             false, ModuleCategory::Editor, [](bool _){});
+#if GAME_VERSION < GV_1_8
         modules[ModuleID::AUDIO_PLAYBACK] = Module(
             "audio_playback",
             "Audio Playback", 
@@ -1004,6 +1050,11 @@ private:
             "Free Scroll", 
             "Removes the constraints for camera position in the editor.", 
             false, ModuleCategory::Editor, [](bool _){});
+        modules[ModuleID::HIDE_EDITOR_GRID] = Module(
+            "hide_editor_grid",
+            "Hide Editor Grid", 
+            "Hides the editor grid.", 
+            false, ModuleCategory::Editor, [](bool _){});
         modules[ModuleID::LEVEL_COPYING] = Module(
             "level_copy",
 #if GAME_VERSION < GV_1_7
@@ -1023,6 +1074,7 @@ private:
                 setEditButton(_);
             });
 #endif
+/*
 #ifndef USE_MINIAUDIO
         modules[ModuleID::MUSIC_BUG_FIX] = Module(
             "music_bug_fix",
@@ -1030,6 +1082,7 @@ private:
             "Makes music seeking work properly more often.", 
             true, ModuleCategory::Player, [](bool _){});
 #endif
+*/
         modules[ModuleID::OBJECT_LIMIT_BYPASS] = Module(
             "object_hack",
             "Object Limit Bypass", 
@@ -1158,11 +1211,12 @@ private:
             "Displays your demon count in the icon kit (garage). (module by Hris69)", 
             false, ModuleCategory::Informational, [](bool _){});
 #endif
-        modules[ModuleID::DISPLAY_SONG] = Module(
+        /* modules[ModuleID::DISPLAY_SONG] = Module(
             "display_song",
             "Display Song", 
             "Displays the song name of an online level.", 
             false, ModuleCategory::Informational, [](bool _){});
+        */
         modules[ModuleID::LEVEL_IDS_IN_SEARCH] = Module(
             "level_ids_in_list",
             "Level IDs in Search", 

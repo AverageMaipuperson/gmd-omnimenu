@@ -51,6 +51,28 @@ void PlayerObject_runRotateAction(PlayerObject* self, bool isBall) {
     if (hax.getModuleEnabled(ModuleID::NO_ROTATION)) return;
     TRAM_PlayerObject_runRotateAction(self, isBall);
 }
+
+void (*TRAM_PlayerObject_runBallRotation)(PlayerObject* self, float thing);
+void PlayerObject_runBallRotation(PlayerObject* self, float thing) {
+    HaxManager& hax = HaxManager::sharedState();
+    if (hax.getModuleEnabled(ModuleID::NO_ROTATION)) return;
+    TRAM_PlayerObject_runBallRotation(self, thing);
+}
+
+void (*TRAM_PlayerObject_runNormalRotation)(PlayerObject* self);
+void PlayerObject_runNormalRotation(PlayerObject* self) {
+    HaxManager& hax = HaxManager::sharedState();
+    if (hax.getModuleEnabled(ModuleID::NO_ROTATION)) return;
+    TRAM_PlayerObject_runNormalRotation(self);
+}
+
+void (*TRAM_PlayerObject_setRotation)(PlayerObject* self, float rot);
+void PlayerObject_setRotation(PlayerObject* self, float rot) {
+    HaxManager& hax = HaxManager::sharedState();
+    if (hax.getModuleEnabled(ModuleID::NO_ROTATION)) return;
+    TRAM_PlayerObject_setRotation(self, rot);
+}
+
 #endif
 void (*TRAM_PlayerObject_runBallRotation2)(PlayerObject* self);
 void PlayerObject_runBallRotation2(PlayerObject* self) {
@@ -145,18 +167,6 @@ void PlayerObject_playerDestroyed(PlayerObject* self) {
         getShipLiftParticles(self)->stopSystem();
         getShipGroundParticles(self)->stopSystem();
         self->toggleGhostEffect(GhostType::None);
-
-        auto gameLayer = self->getGameLayer();
-        auto children = gameLayer->getChildren();
-
-#if GAME_VERSION == GV_1_8
-        for (auto i = 0; i < children->count(); i++)
-        {
-            auto child = children->objectAtIndex(i);
-            if (auto wave = dynamic_cast<CCCircleWave*>(child))
-                wave->removeMeAndCleanup();
-        }
-#endif
     } else TRAM_PlayerObject_playerDestroyed(self);
 }
 void (*TRAM_PlayerObject_levelFlipFinished)(PlayerObject* self);
@@ -277,6 +287,18 @@ void PlayerObject_om() {
     Omni::hook("_ZN12PlayerObject15runRotateActionEb",
         reinterpret_cast<void*>(PlayerObject_runRotateAction),
         reinterpret_cast<void**>(&TRAM_PlayerObject_runRotateAction));
+
+    Omni::hook("_ZN12PlayerObject15runBallRotationEf",
+        reinterpret_cast<void*>(PlayerObject_runBallRotation),
+        reinterpret_cast<void**>(&TRAM_PlayerObject_runBallRotation));
+
+    Omni::hook("_ZN12PlayerObject17runNormalRotationEv",
+        reinterpret_cast<void*>(PlayerObject_runNormalRotation),
+        reinterpret_cast<void**>(&TRAM_PlayerObject_runNormalRotation));
+
+    Omni::hook("_ZN12PlayerObject11setRotationEf",
+        reinterpret_cast<void*>(PlayerObject_setRotation),
+        reinterpret_cast<void**>(&TRAM_PlayerObject_setRotation));
 #endif
 #if GAME_VERSION > GV_1_1
     Omni::hook("_ZN12PlayerObject16runBallRotation2Ev",

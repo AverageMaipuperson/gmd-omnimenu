@@ -56,7 +56,7 @@
 
 /**/ #define GameObject__m_realPosition        0x250 /**/ // GameObject::getRealPosition
 /**/ #define GameObject__m_sectionIdx          0x248 /**/ // GameObject::getSectionIdx
-/**/ #define GameObject__m_shouldSpawn         0x272 /**/ // GameObject::getShouldSpawn
+/**/ #define GameObject__m_shouldSpawn         0x24c /**/ // GameObject::getShouldSpawn
 /**/ #define GameObject__m_type                0x244 /**/ // GameObject::getType
 /**/ #define GameObject__m_useAudioScale       0x260 /**/ // GameObject::getUseAudioScale
 /**/ #define GJComment__m_commentID             0xf0 /**/ // GJComment::getCommentID
@@ -68,14 +68,14 @@
 /**/ #define LevelBrowserLayer__m_total        0x138 /**/ // LevelBrowserLayer::updateLevelsLabel
 
 /**/ #define LevelCell__m_level                0x15c /**/ // LevelCell::loadFromLevel
-/**/ #define LevelEditorLayer__m_batchNode     0x158 /**/ // LevelEditorLayer::init (search for CCSpriteBatchNode)
-/**/ #define LevelEditorLayer__m_gameLayer     0x178 /**/ // LevelEditorLayer::getGameLayer
-/**/ #define LevelEditorLayer__m_gridLayer     0x174 /**/ // LevelEditorLayer::getGridLayer
-/**/ #define LevelEditorLayer__m_level         0x17c /**/ // LevelEditorLayer::getLevel
-/**/ #define LevelEditorLayer__m_objectCount   0x170 /**/ // LevelEditorLayer::getObjectCount
-/**/ #define LevelEditorLayer__m_sections      0x15c /**/ // LevelEditorLayer::getSectionCount
-/**/ #define LevelEditorLayer__m_settings      0x180 /**/ // LevelEditorLayer::getLevelSettings
-/**/ #define LevelEditorLayer__m_redoArray     0x164 /**/ // LevelEditorLayer::addToRedoList
+/**/ #define LevelEditorLayer__m_batchNode     0x15c /**/ // LevelEditorLayer::init (search for CCSpriteBatchNode)
+/**/ #define LevelEditorLayer__m_gameLayer     0x17c /**/ // LevelEditorLayer::getGameLayer
+/**/ #define LevelEditorLayer__m_gridLayer     0x178 /**/ // LevelEditorLayer::getGridLayer
+/**/ #define LevelEditorLayer__m_level         0x180 /**/ // LevelEditorLayer::getLevel
+/**/ #define LevelEditorLayer__m_objectCount   0x174 /**/ // LevelEditorLayer::getObjectCount
+/**/ #define LevelEditorLayer__m_sections      0x160 /**/ // LevelEditorLayer::getSectionCount
+/**/ #define LevelEditorLayer__m_settings      0x184 /**/ // LevelEditorLayer::getLevelSettings
+/**/ #define LevelEditorLayer__m_redoArray     0x168 /**/ // LevelEditorLayer::addToRedoList
 
 /**/ #define LevelSettingsObject__m_startSpeed 0x110 /**/ // LevelSettingsObject::getStartSpeed
 
@@ -84,22 +84,22 @@
 /**/ #define LevelSelectLayer__m_scrollLayer   0x128 /**/ // LevelSelectLayer::onNext (param in BoomScrollLayer::quickUpdate)
 /**/ #define LocalLevelManager__m_localLevels   0xf4 /**/ // LocalLevelManager::getLocalLevels
 /**/ #define PlayLayer__m_attempts             0x2a0 /**/ // PlayLayer::getAttempts
-/**/ #define PlayLayer__m_attemptLabel         0x1c4 /**/ // PlayLayer::updateAttempts (assigned to a var right after the if statement)
+/**/ #define PlayLayer__m_attemptLabel         0x1c8 /**/ // PlayLayer::updateAttempts (assigned to a var right after the if statement)
 /**/ #define PlayLayer__m_cameraPos            0x274 /**/ // PlayLayer::getCameraPos
-/**/ #define PlayLayer__m_checkpoints          0x140 /**/ // PlayLayer::removeLastCheckpoint
+/**/ #define PlayLayer__m_checkpoints          0x144 /**/ // PlayLayer::removeLastCheckpoint
 /**/ #define PlayLayer__m_clkTimer             0x2ac /**/ // PlayLayer::getClkTimer
 /**/ #define PlayLayer__m_dualMode             0x260 /**/ // PlayLayer::getDualMode
-/**/ #define PlayLayer__m_hazards              0x160 /**/ // PlayLayer::checkCollisions (the for loop at the bottom which checks for rect intersections and calls destroyPlayer)
+/**/ #define PlayLayer__m_hazards              0x164 /**/ // PlayLayer::checkCollisions (the for loop at the bottom which checks for rect intersections and calls destroyPlayer)
 /**/ #define PlayLayer__m_isFlipped            0x258 /**/ // PlayLayer::getIsFlipped
 /**/ #define PlayLayer__m_isPractice           0x27d /**/ // PlayLayer::getPracticeMode
 /**/ #define PlayLayer__m_jumps                0x2a4 /**/ // PlayLayer::getJumps
-/**/ #define PlayLayer__m_lastX                0x1bc /**/ // PlayLayer::destroyPlayer (find the multiplication by 100, and the denominator in the division right before it is this field)
+/**/ #define PlayLayer__m_lastX                0x1c0 /**/ // PlayLayer::destroyPlayer (find the multiplication by 100, and the denominator in the division right before it is this field)
 /**/ #define PlayLayer__m_level                0x270 /**/ // PlayLayer::getLevel
-/**/ #define PlayLayer__m_pGlitter             0x178 /**/ // PlayLayer::toggleGlitter
+/**/ #define PlayLayer__m_pGlitter             0x17c /**/ // PlayLayer::toggleGlitter
 /**/ #define PlayLayer__m_playerObject         0x268 /**/ // PlayLayer::getPlayer
 /**/ #define PlayLayer__m_playerObject2        0x26c /**/ // PlayLayer::getPlayer2
-/**/ #define PlayLayer__m_progressBar          0x200 /**/ // PlayLayer::init - slidergroove2.png
-/**/ #define PlayLayer__m_sections             0x15c /**/ // PlayLayer::removeObjectFromSection
+/**/ #define PlayLayer__m_progressBar          0x204 /**/ // PlayLayer::init - slidergroove2.png
+/**/ #define PlayLayer__m_sections             0x160 /**/ // PlayLayer::removeObjectFromSection
 /**/ #define PlayLayer__m_startPos             0x298 /**/ // PlayLayer::getStartPos
 /**/ #define PlayLayer__m_uiLayer              0x264 /**/ // PlayLayer::getUILayer
 /**/ #define PlayLayer__m_unkPrac              0x294 /**/ // PlayLayer::togglePracticeMode (set to 1 at the bottom)
@@ -122,30 +122,36 @@
 /*******************************************************/
 /*/                     ADDRESSES                     /*/
 /*******************************************************/
-/**/ #define _0_1f                          0x46bf95 /**/ // string search: %0.1f, the "1" base addr + 3
-/**/ #define basicstring_assign             0x412e50 /**/ // differs between versions :/
+/**/ #define _0_1f                          0x46c325 /**/ // string search: %0.1f, the "1" base addr + 3
+/**/ #define basicstring_assign             0x4130c4 /**/ // differs between versions :/
 /**/ #define global_order_of_arrival        0x535b4c /**/ // CCNode::reorderChild
-/**/ #define __CCTextInputNode_setCharLimit 0x1a3f1e /**/
-/**/ #define __CCTextInputNode_setProfanity 0x1a3f30 /**/ // CCTextInputNode::setProfanityFilter
-/**/ #define __GameManager_isColorUnlocked  0x1b7d0c /**/ // fuck dobbyhook fuck this stupid game fuck everyone kill 7 billion people
-/**/ #define __GameManager_isIconUnlocked   0x1b7c0c /**/ // fuck dobbyhook fuck this stupid game fuck everyone kill 7 billion people
-/**/ #define __GJGameLevel_setIsVerified    0x1ebbf2 /**/
-/**/ #define clubstep_bypass                0x1faa17 /**/ // LevelPage::onPlay
-/**/ #define __LevelEditorLayer_update_v    0x508244 /**/ // LevelEditorLayer::~
-/**/ #define lel_unschedule_update          0x1ce3a6 /**/ // LevelEditorLayer::onStopPlaytest
-/**/ #define lel_unschedule_update2         0x1cdf48 /**/ // LevelEditorLayer::onPausePlaytest
-/**/ #define move_x_min                     0x1d704c /**/ // EditorUI::moveObject - 00 80 96 43
-/**/ #define move_x_max                     0x1d7050 /**/ // EditorUI::moveObject - 00 C8 2F 47
-/**/ #define move_y_max                     0x1d7058 /**/ // EditorUI::moveObject - 00 C0 C6 44
-/**/ #define move_y_min                     0x1d7054 /**/ // EditorUI::moveObject - 00 00 B6 42
-/**/ #define object_limit                   0x1ddab5 /**/ // EditorUI::onCreate DAB
-/**/ #define object_limit_duplicate         0x1de485 /**/ // EditorUI::onDuplicate
-/**/ #define pause_edit_button              0x1df5ba /**/ // PauseLayer::customSetup
-/**/ #define pause_restart_button           0x1df6f8 /**/ // PauseLayer::customSetup
-/**/ #define place_x_max                    0x1dda60 /**/ // EditorUI::onCreateObject - 00 B9 2F 47
-/**/ #define place_y_max                    0x1dda64 /**/ // EditorUI::onCreateObject - 00 E0 C4 44
-/**/ #define place_x_min                    0x1dda58 /**/ // EditorUI::onCreateObject - 00 80 9D 43
-/**/ #define place_y_min                    0x1dda5c /**/ // EditorUI::onCreateObject - 00 00 D2 42
+/**/ #define __CCTextInputNode_setCharLimit 0x1a417e /**/
+/**/ #define __CCTextInputNode_setProfanity 0x1a4190 /**/ // CCTextInputNode::setProfanityFilter
+/**/ #define __GameManager_isColorUnlocked  0x1b7fb4 /**/ // fuck dobbyhook fuck this stupid game fuck everyone kill 7 billion people
+/**/ #define __GameManager_isIconUnlocked   0x1b7eb4 /**/ // fuck dobbyhook fuck this stupid game fuck everyone kill 7 billion people
+/**/ #define __GJGameLevel_setIsVerified    0x1ebf76 /**/
+/**/ #define clubstep_bypass                0x1fad9b /**/ // LevelPage::onPlay
+/**/ #define __LevelEditorLayer_update_v    0x508234 /**/ // LevelEditorLayer::~
+/**/ #define lel_unschedule_update          0x1ce6e6 /**/ // LevelEditorLayer::onStopPlaytest
+/**/ #define lel_unschedule_update2         0x1ce270 /**/ // LevelEditorLayer::onPausePlaytest
+/**/ #define move_x_min                     0x1d73c0 /**/ // EditorUI::moveObject - 00 80 96 43
+/**/ #define move_x_max                     0x1d73c4 /**/ // EditorUI::moveObject - 00 C8 2F 47
+/**/ #define move_y_max                     0x1d73cc /**/ // EditorUI::moveObject - 00 C0 C6 44
+/**/ #define move_y_min                     0x1d73c8 /**/ // EditorUI::moveObject - 00 00 B6 42
+/**/ #define object_limit                   0x1dde29 /**/ // EditorUI::onCreate
+/**/ #define object_limit_duplicate         0x1de7f9 /**/ // EditorUI::onDuplicate
+/**/ #define pause_edit_button              0x1df92e /**/ // PauseLayer::customSetup
+/**/ #define pause_restart_button           0x1dfa6c /**/ // PauseLayer::customSetup
+/**/ #define place_x_max                    0x1dddd4 /**/ // EditorUI::onCreateObject - 00 B9 2F 47
+/**/ #define place_y_max                    0x1dddd8 /**/ // EditorUI::onCreateObject - 00 E0 C4 44
+/**/ #define place_x_min                    0x1dddcc /**/ // EditorUI::onCreateObject - 00 80 9D 43
+/**/ #define place_y_min                    0x1dddd0 /**/ // EditorUI::onCreateObject - 00 00 D2 42
 // /**/ #define zoom_bypass_max                0x19BE9E /**/ // EditorUI::zoomGameLayer
 // /**/ #define zoom_bypass_min                0x19BEB0 /**/ // EditorUI::zoomGameLayer
+
+/**/ #define grid_setup                     0x1d01ae /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_vertical_line             0x1d031e /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_vertical_line2            0x1d0396 /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_horizontal_line           0x1d0404 /**/ // DrawGridLayer::draw - movs r3,#0x96
+/**/ #define grid_horizontal_line2          0x1d055c /**/ // DrawGridLayer::draw - movs r3,#0x96
 /*******************************************************/

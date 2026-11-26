@@ -43,6 +43,7 @@ public:
     void updateCreateMenu(bool);
 #endif
     CreateMenuItem* getCreateBtn(const char*, int);
+    CreateMenuItem* getCreateBtn(const char*, int, bool);
 #if GAME_VERSION < GV_1_5
     GameObject* duplicateObject(GameObject* obj, void* getSaveString);
     void onDuplicate();

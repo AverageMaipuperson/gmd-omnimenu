@@ -177,7 +177,7 @@ bool LevelInfoLayer_init(LevelInfoLayer* self, GJGameLevel* level) {
     auto director = CCDirector::sharedDirector();
     auto winSize = director->getWinSize();
 
-    if (hax.getModuleEnabled(ModuleID::DISPLAY_SONG))
+    if (hax.getModuleEnabled(ModuleID::DISPLAY_SONG) && false)
     {
         auto track = level->m_nAudioTrack;
         auto layer = CCLayer::create();

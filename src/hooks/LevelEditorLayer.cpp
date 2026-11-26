@@ -3,8 +3,10 @@
 #include "GJGameLevel.hpp"
 #include "LevelSettingsObject.hpp"
 
+// TODO: make a better version for this? it breaks every object's rect in the editor. (1.8)
 // original 16k fix code: https://github.com/cierra-kb/legacy-starry-sky/blob/main/src/modules/editor.cpp
 void LevelEditorLayer_update(LevelEditorLayer* self, float dt) {
+    auto added = false;
     CCRect visible_rect;
     
     auto vr_origin = getEditorGameLayer(self)->convertToNodeSpace(CCPoint(0,0));
@@ -63,8 +65,6 @@ void LevelEditorLayer_update(LevelEditorLayer* self, float dt) {
                         OrderingData s = OrderingData {object->getOrderOfArrival(), object->getZOrder()};
                         object->setUserData((void*)&s);
                     }
-
-                    bn->removeChild(object, false);
                 }
             }
 
@@ -191,16 +191,18 @@ bool LevelEditorLayer_init(LevelEditorLayer* self, GJGameLevel* level) {
     return true;
 }
 
-#if GAME_VERSION > GV_1_7
+#if GAME_VERSION >= GV_1_8
 void (*t_LevelEditorLayer_update)(LevelEditorLayer*, float);
 void LevelEditorLayer_update_H(LevelEditorLayer* self, float dt)
 {
+    auto& hax = HaxManager::sharedState();
     CCLog ("LevelEditorLayer::update");
 
-    if (self->getPlayerState() == 1)
+    if (MEMBER_BY_OFFSET(int, self, 0x18c) == 1)
         t_LevelEditorLayer_update(self, dt);
 
-    LevelEditorLayer_update(self, dt);
+    if (hax.getModuleEnabled(ModuleID::_16K_FIX))
+        LevelEditorLayer_update(self, dt);
 }
 #endif
 
@@ -309,6 +311,39 @@ void drawRect(LevelEditorLayer* layer, CCRect rect) {
 }
 #endif
 
+#if GAME_VERSION >= GV_1_8
+// thanks for this too because in a million years i wouldn't have known this was the solution
+void drawRect(CCRect rect, CCPoint pivot, float degrees)
+{
+    auto angle = fmodf(degrees, 360.0f);
+    if (angle < 0.0f)
+        angle += 360.0f;
+
+    CCPoint points[] = {
+        ccp(rect.getMinX(), rect.getMinY()),
+        ccp(rect.getMaxX(), rect.getMinY()),
+        ccp(rect.getMaxX(), rect.getMaxY()),
+        ccp(rect.getMinX(), rect.getMaxY()),
+        ccp(rect.getMidX(), rect.getMaxY()) 
+    };
+
+    auto radians = -CC_DEGREES_TO_RADIANS(angle);
+    auto c = cosf(radians);
+    auto s = sinf(radians);
+
+    for (auto& p : points)
+    {
+        auto dx = p.x - pivot.x;
+        auto dy = p.y - pivot.y;
+        p = ccp(pivot.x + dx * c - dy * s, pivot.y + dx * s + dy * c);
+    }
+
+    ccDrawPoly(points, 4, true);
+}
+
+#endif
+
+// DANGER ZONE! DANGER ZONE! DANGER ZONE! DANGER ZONE! DANGER ZONE! DANGER ZONE! DANGER ZONE!
 void HitboxLayerEditor::draw() {
     HaxManager& hax = HaxManager::sharedState();
     if (!hax.getModuleEnabled(ModuleID::SHOW_HITBOXES_EDITOR)) return;
@@ -337,6 +372,9 @@ void HitboxLayerEditor::draw() {
     #define _getObjectRectFF(obj, scaleX, scaleY) obj->getObjectRect(scaleX, scaleY);
 #endif
 
+#if GAME_VERSION >= GV_1_8
+    #define _getObjectRect(obj) hax.getModuleEnabled(ModuleID::_16K_FIX) ? parent->getObjectRect(obj, true) : getObjectRect(obj)
+#endif
     auto winSize = CCDirector::sharedDirector()->getWinSize();
     auto bottomLeft = getEditorGameLayer(parent)->convertToNodeSpace(CCPoint(0,0));
     auto topRight = ccp(bottomLeft.x + winSize.width / scale, bottomLeft.y + winSize.height / scale);
@@ -352,13 +390,30 @@ void HitboxLayerEditor::draw() {
         auto section = static_cast<CCArray*>(sections->objectAtIndex(i));
         for (int j = 0; j < section->count(); j++) {
             auto object = static_cast<GameObject*>(section->objectAtIndex(j));
+            auto rot = object->getRotation();
+            // context: objects at 90°, 270° or their negative counterparts of rotation have broken hitboxes, this fixes that
+#if GAME_VERSION >= GV_1_8
+            auto angle = fmodf(rot, 360);
+            if (angle < 0)
+                angle += 360;
+
+            if (angle == 90 || angle == 270)
+                rot = 0;
+#endif
             CCRect actualRect;
+            // auto trect = getObjectRect(object);
             auto rect = _getObjectRect(object);
+            CCLog("width: %.2f, height: %.2f", rect.size.width, rect.size.height);
             actualRect.size = rect.size;
+#if GAME_VERSION < GV_1_8
             actualRect.origin = ccp(
                 object->getPositionX() - actualRect.size.width * object->getAnchorPoint().x,
                 object->getPositionY() - actualRect.size.height * object->getAnchorPoint().y
             );
+#else
+            actualRect.origin = rect.origin;
+            auto pivot = convertToNodeSpace(getEditorGameLayer(parent)->convertToWorldSpace(object->getPosition()));
+#endif
             // no touch triggered support yet
 #if GAME_VERSION < GV_1_7
             if (CCRect::CCRectGetMaxY(actualRect) < bottomLeft.y) continue;
@@ -375,6 +430,70 @@ void HitboxLayerEditor::draw() {
                     drawRect(parent, actualRect);
                     break;
                 case 2:
+#if GAME_VERSION >= GV_1_8
+                    if (hax.getModuleEnabled(ModuleID::_16K_FIX))
+                    {
+                        switch (getObjectKey(object))
+                        {
+                            case 8: // normal spike
+                            case 216:
+                            case 144:
+                            case 177:
+                                actualRect.size = CCSizeMake(6, 12);
+                                break;
+                            case 39: // flat spike
+                            case 217:
+                            case 205:
+                            case 178:
+                                actualRect.size = CCSizeMake(6, 5.6);
+                                break;
+                            case 103: // small spike
+                            case 218:
+                            case 145:
+                            case 179:
+                                actualRect.size = CCSizeMake(4, 7.6);
+                                break;
+                            case 392: // tiny spike
+                            case 458:
+                            case 459:
+                                actualRect.size = CCSizeMake(2.6, 4.8);
+                                break;
+                            case 9: // spiky ground spike
+                                actualRect.size = CCSizeMake(9, 10.8);
+                                break;
+                            case 61: // wavy ground spike
+                            case 243:
+                            case 446: // arc ground spike
+                                actualRect.size = CCSizeMake(9, 7.2);
+                                break;
+                            case 244: // wavy ground spike (left corner, it has a slightly different hitbox for some reason)
+                                actualRect.size = CCSizeMake(9, 6.8);
+                                break;
+                            case 135: // bushy ground spike
+                                actualRect.size = CCSizeMake(13.8, 20);
+                                break;
+                            case 365: // spiky ground spike without the fade
+                                actualRect.size = CCSizeMake(9, 6);
+                                break;
+                            case 368: // wavy ground spike without the fade
+                            case 422: // unlisted spiky ground spike (corner)
+                                actualRect.size = CCSizeMake(9, 4);
+                                break;
+                            case 447: // arc ground spike corner
+                                actualRect.size = CCSizeMake(7.5, 7.2);
+                                break;
+                            case 421: // unlisted spiky ground spike
+                                actualRect.size = CCSizeMake(9, 5.2);
+                                break;
+                        }
+
+                        actualRect.origin = ccp(
+                            rect.origin.x + (rect.size.width  - actualRect.size.width) * .5f,
+                            rect.origin.y + (rect.size.height - actualRect.size.height) * .5f
+                        );
+                    }
+#endif
+
                     ccDrawColor4B(255, 0, 0, 255);
                 #if GAME_VERSION >= GV_1_4
                     if (getRadius(object) > 0) {
@@ -384,16 +503,18 @@ void HitboxLayerEditor::draw() {
                             0, 24, false
                         );
                         break;
-                    }
+                    } else
                 #endif
-                    drawRect(parent, actualRect);
+#if GAME_VERSION < GV_1_8
+                        drawRect(parent, actualRect);
+#else
+                        drawRect(actualRect, pivot, rot);
+#endif
                     break;
                 case GameObjectType::ReverseGravityPortal:
                 case GameObjectType::NormalGravityPortal:
                 case GameObjectType::IconPortal:
                 case GameObjectType::ShipPortal:
-                case GameObjectType::YellowOrb:
-                case GameObjectType::YellowPad:
                 // 1.02 only
                 case GameObjectType::MirrorPortal:
                 case GameObjectType::UnmirrorPortal:
@@ -401,32 +522,167 @@ void HitboxLayerEditor::draw() {
             #if GAME_VERSION >= GV_1_1
                 case GameObjectType::BallPortal:
             #endif
-            #if GAME_VERSION >= GV_1_3
-                case GameObjectType::BlueOrb:
-                case GameObjectType::BluePad:
-            #endif
             #if GAME_VERSION >= GV_1_4
                 case GameObjectType::NormalSizePortal:
                 case GameObjectType::MiniSizePortal:
             #endif
             #if GAME_VERSION >= GV_1_5
-                case GameObjectType::PinkOrb:
-                case GameObjectType::PinkPad:
                 case GameObjectType::BirdPortal:
+            #endif
+            #if GAME_VERSION >= GV_1_7
+                case GameObjectType::SpeedPortal:
+            #endif
+            #if GAME_VERSION >= GV_1_8
+                case GameObjectType::DualPortal:
+                case GameObjectType::UndualPortal:
+            #endif
+#if GAME_VERSION >= GV_1_8
+                    if (hax.getModuleEnabled(ModuleID::_16K_FIX))
+                    {
+                        actualRect.size = CCSizeMake(33, 85);
+
+                        switch (getObjectKey(object))
+                        {
+                            case 200: // 0.5x speed portal
+                                actualRect.size = CCSizeMake(35, 44);
+                                actualRect.origin.x += 3;
+                                break;
+                            case 201: // 1.0x speed portal
+                                actualRect.size = CCSizeMake(33, 56);
+                                actualRect.origin.x += 3;
+                                break;
+                            case 202: // 2.0x speed portal
+                                actualRect.size = CCSizeMake(51, 56);
+                                actualRect.origin.x += 3;
+                                break;
+                            case 203: // 3.0x speed portal
+                                actualRect.size = CCSizeMake(65, 56);
+                                actualRect.origin.x += 3;
+                                break;
+                            case 10: // gravity portals
+                            case 11:
+                                actualRect.size = CCSizeMake(22, 78);
+                                actualRect.origin.x += 3;
+                                break;
+                        }
+                        /* actualRect.origin = ccp(
+                            rect.origin.x + (rect.size.width  - actualRect.size.width) * .5f,
+                            rect.origin.y + (rect.size.height - actualRect.size.height) * .5f
+                        ); */ 
+                        actualRect.origin.x -= 3;
+                        ccDrawColor4B(0, 255, 0, 255);
+                        drawRect(actualRect, pivot, rot);
+                    }
+                    break;
+#endif
+            case GameObjectType::YellowPad:
+            #if GAME_VERSION >= GV_1_3
+            case GameObjectType::BluePad:
+            #endif
+            #if GAME_VERSION >= GV_1_5
+            case GameObjectType::PinkPad:
+            #endif
+#if GAME_VERSION >= GV_1_8
+            if (hax.getModuleEnabled(ModuleID::_16K_FIX))
+            {
+                actualRect.size.height = 4;
+                actualRect.origin.y += 4;
+            }
+                ccDrawColor4B(0, 255, 0, 255);
+                drawRect(actualRect, pivot, rot);
+                break;
+#endif
+            case GameObjectType::YellowOrb:
+            #if GAME_VERSION >= GV_1_3
+                case GameObjectType::BlueOrb:
+            #endif
+            #if GAME_VERSION >= GV_1_5
+                case GameObjectType::PinkOrb:
             #endif
             #if GAME_VERSION >= GV_1_6
                 case GameObjectType::BreakableBlock:
                 case GameObjectType::SecretCoin:
             #endif
-            #if GAME_VERSION >= GV_1_7
-                case GameObjectType::SpeedPortal:
-            #endif
                     ccDrawColor4B(0, 255, 0, 255);
+#if GAME_VERSION < GV_1_8
                     drawRect(parent, actualRect);
+#else
+                    drawRect(actualRect, pivot, rot);
+#endif
                     break;
+            #if GAME_VERSION >= GV_1_8
+                case GameObjectType::Slope:
+                {
+                    auto content = object->getContentSize();
+                    auto rot = object->getRotation();
+                    auto w = rect.size.width;
+                    auto h = rect.size.height;
+
+                    auto angle = fmodf(fabsf(rot), 180.f);
+                    if (fabsf(angle - 90.f) < .01f)
+                        std::swap(w, h);
+
+                    CCPoint centered[] = {
+                        ccp(-w * 0.5f, -h * 0.5f),
+                        ccp( w * 0.5f, -h * 0.5f),
+                        ccp( w * 0.5f,  h * 0.5f),
+                    };
+
+                    CCPoint points[3];
+                    for (auto i = 0 ; i < 3 ; i++)
+                    {
+                        auto p = centered[i];
+
+                        if (object->isFlipX()) p.x = -p.x;
+                        if (object->isFlipY()) p.y = -p.y;
+
+                        auto local = ccp(
+                            content.width * 0.5f + p.x,
+                            content.height * 0.5f + p.y
+                        );
+
+                        points[i] = this->convertToNodeSpace(object->convertToWorldSpace(local));
+                    }
+
+                    ccDrawColor4B(0, 0, 255, 255);
+                    ccDrawPoly(points, 3, true);
+                    break;
+                }
+            #endif
             }
+#if GAME_VERSION == GV_1_8
+            if (hax.getModuleEnabled(ModuleID::_16K_FIX))
+            {
+                object->setScaleModX(actualRect.size.width / 30);
+                object->setScaleModY(actualRect.size.height / 30);
+            }
+#endif
         }
     }
+
+#if GAME_VERSION >= GV_1_8
+    auto player = MEMBER_BY_OFFSET(PlayerObject*, parent, 0x190);
+    if (player) {
+        auto playerRect = CCRect(player->getPositionX() - 15, player->getPositionY() - 15, 30, 30);
+        auto playerRect2 = _getObjectRectFF(player, .3, .3);
+        // CCLog("%f %f %f %f", playerRect.getMinX(), playerRect.getMinY(), playerRect.getMaxX(), playerRect.getMaxY());
+        ccDrawColor4B(255, 0, 0, 255);
+        drawRect(parent, playerRect);
+        ccDrawColor4B(0, 0, 255, 255);
+        drawRect(parent, playerRect2);
+    }
+
+    player = MEMBER_BY_OFFSET(PlayerObject*, parent, 0x194);
+    if (player) {
+        auto playerRect = CCRect(player->getPositionX() - 15, player->getPositionY() - 15, 30, 30);
+        auto playerRect2 = _getObjectRectFF(player, .3, .3);
+        // CCLog("%f %f %f %f", playerRect.getMinX(), playerRect.getMinY(), playerRect.getMaxX(), playerRect.getMaxY());
+        ccDrawColor4B(255, 0, 0, 255);
+        drawRect(parent, playerRect);
+        ccDrawColor4B(0, 0, 255, 255);
+        drawRect(parent, playerRect2);
+    }
+#endif
     glLineWidth(1);
     glBlendFunc(originalSrcFunc, originalDestFunc);
 }
@@ -439,7 +695,7 @@ void LevelEditorLayer_om() {
         reinterpret_cast<void*>(LevelEditorLayer_createObjectsFromSetup),
         reinterpret_cast<void**>(&TRAM_LevelEditorLayer_createObjectsFromSetup));
 #if GAME_VERSION > GV_1_7
-Omni::hook("_ZN16LevelEditorLayer6updateEf",
+    Omni::hook("_ZN16LevelEditorLayer6updateEf",
         reinterpret_cast<void*>(LevelEditorLayer_update_H),
         reinterpret_cast<void**>(&t_LevelEditorLayer_update));
 #endif

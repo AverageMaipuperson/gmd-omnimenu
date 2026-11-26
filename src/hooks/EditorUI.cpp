@@ -10,6 +10,7 @@
 #include "EditButtonBar.hpp"
 #include "LevelTools.hpp"
 #include <math.h>
+#include "BoomScrollLayer.hpp"
 
 CCSprite* filterSpr;
 ButtonSprite* filterBtnSpr;
@@ -273,9 +274,9 @@ void updateObjectInfoLabel(EditorUI* self) {
     } else if (getSelectedObject(self)) {
         auto obj = getSelectedObject(self);
         hax.editorObjectInfo->setString(fmt::format(
-            "Position: ({}, {})\nRotation: {}\nID: {}\nSection: {}\nType: {}",
+            "Position: ({}, {})\nRotation: {}\nID: {}\nSection: {}\nType: {}\nTexture: {}",
             (int)obj->getPositionX(), (int)obj->getPositionY(), (int)obj->getRotation(),
-            getObjectKey(obj), getSectionIdx(obj), getObjectType(obj)
+            getObjectKey(obj), getSectionIdx(obj), getObjectType(obj), obj->getFrame()
         ).c_str());
     } else {
         hax.editorObjectInfo->setString("");
@@ -423,6 +424,7 @@ bool (*TRAM_EditorUI_init)(EditorUI* self, LevelEditorLayer* lel);
 bool EditorUI_init(EditorUI* self, LevelEditorLayer* lel) {
     if (!TRAM_EditorUI_init(self, lel)) return false;
     HaxManager& hax = HaxManager::sharedState();
+    setHideGrid(hax.getModuleEnabled(ModuleID::HIDE_EDITOR_GRID));
     auto director = CCDirector::sharedDirector();
     auto winSize = director->getWinSize();
 #if GAME_VERSION >= GV_1_5 && GAME_VERSION < GV_1_8
@@ -682,7 +684,6 @@ void EditorUI::setupCreateTabs()
 
         spr->setPosition(pos);
         spr->setScale(scale);
-    
         
         auto on = CCSprite::create("GJ_tabOn_001.png");
         spr = CCSprite::createWithSpriteFrameName(str.c_str());
@@ -897,7 +898,6 @@ void EditorUI::changeObjects(int category)
     tab->retain();
     // tab->goToPage(0);
     
-    hax.createTabs[category] = tab;
     setCreateButtonBar(this, tab);
     this->addChild(tab, 11);
 
@@ -909,15 +909,19 @@ void EditorUI::changeObjects(int category)
 }
 #endif
 
-#define ADD_BTN(btn) \
-arr->addObject(btn); \
-createBtns->addObject(btn)
+bool isColor(char const* str)
+{
+    return (strncmp(str, "color", 5) == 0 || (strncmp(str, "block0", 6) == 0 && strncmp(str, "block001_01", 11) != 0 && strncmp(str, "block002_01", 11) != 0) || strncmp(str, "lightsquare", 11) == 0 || (strncmp(str, "square_j", 8) == 0 && strncmp(str, "square_j_05", 11) != 0) || strncmp(str, "plank_j", 7) == 0);
+}
 
-#define CLEANUP_ARR(array) \
-for (int i = 0; i < array->count(); i++) { \
-    CCObject* btn = array->objectAtIndex(i); \
-    static_cast<CCNode*>(btn)->removeFromParentAndCleanup(false); \
-    arr->addObject(btn); \
+bool isSlopeColor(char const* str)
+{
+    return (strncmp(str, "light", 5) == 0 || strncmp(str, "block00", 7) == 0 || (strncmp(str, "plank_j", 7) == 0 && strncmp(str, "plank_j_slope_square_03", 23) != 0));
+}
+
+bool isGlow(char const* str)
+{
+    return (strncmp(str, "d_gradient", 10) == 0);
 }
 
 void (*TRAM_EditorUI_setupCreateMenu)(EditorUI* self);
@@ -1153,7 +1157,278 @@ void EditorUI_setupCreateMenu(EditorUI* self) {
         getCreateButtonBar(self)->goToPage(lvl->m_nLastBuildPage);
         self->updateCreateMenu(false);
 #else
-        
+        auto bars = getCreateButtonBars(self);
+        auto fuckingArray = CCArray::create();
+        auto lvl = getLELLevel(getUIEditorLayer(self));
+        auto createBtns = getCreateButtons(self);
+
+        for (auto i = 0 ; i < 125 ; i++)
+        {
+            createBtns->removeObjectAtIndex(0);
+        }
+
+        for (auto i = 0 ; i < 114 ; i++)
+        {
+            createBtns->removeObjectAtIndex(9);
+        }
+
+        for (auto i = 0 ; i < 19 ; i++)
+        {
+            createBtns->removeObjectAtIndex(129);
+        }
+
+        // block page
+        auto blockPages = getBarPages(static_cast<EditButtonBar*>(bars->objectAtIndex(0)));
+        static_cast<CCNode*>(bars->objectAtIndex(0))->removeFromParentAndCleanup(true);
+        bars->removeObjectAtIndex(0);
+        auto blockArray = CCArray::create();
+        blockArray->retain();
+
+        for (auto str : {BLOCK_TAB, "sep", BLOCK_TAB_UNLISTED})
+        {
+            CCLog("%s", str);
+            if (str == std::string("sep"))
+            {
+                auto sep = CCNode::create();
+                sep->setTag(0);
+                blockArray->addObject(sep);
+
+                continue;
+            }
+            else if (isColor(str))
+            {
+                blockArray->addObject(self->getCreateBtn(str, 4, true));
+                continue;
+            }
+
+            blockArray->addObject(self->getCreateBtn(str, 4));
+        }
+
+        auto bar = EditButtonBar::create(blockArray, ccp(winSize.width * 0.5 - 5, getScreenBottom() + getUnkFloat(self) - 6.f), 8, true);
+        bar->setVisible(MEMBER_BY_OFFSET(int, lvl, 0x1a8) == 0);
+        self->addChild(bar, 10);
+        bars->insertObject(bar, 0);
+
+        for (int i = 0; i < bars->count(); i++) {
+            auto bar = static_cast<EditButtonBar*>(bars->objectAtIndex(i));
+            bar->goToPage(lvl->getLastBuildPageForTab(i));
+        }
+
+        // slab page
+        auto slabPages = getBarPages(static_cast<EditButtonBar*>(bars->objectAtIndex(1)));
+        static_cast<CCNode*>(bars->objectAtIndex(1))->removeFromParentAndCleanup(true);
+        bars->removeObjectAtIndex(1);
+        auto slabArray = CCArray::create();
+        slabArray->retain();
+
+        for (auto str : {SLAB_TAB, "sep", SLAB_TAB_UNLISTED})
+        {
+            CCLog("%s", str);
+            if (str == std::string("sep"))
+            {
+                auto sep = CCNode::create();
+                sep->setTag(0);
+                slabArray->addObject(sep);
+
+                continue;
+            } 
+            else if (isColor(str))
+            {
+                slabArray->addObject(self->getCreateBtn(str, 4, true));
+                continue;
+            }
+
+            slabArray->addObject(self->getCreateBtn(str, 4));
+        }
+
+        bar = EditButtonBar::create(slabArray, ccp(winSize.width * 0.5 - 5, getScreenBottom() + getUnkFloat(self) - 6.f), 8, true);
+        bar->setVisible(MEMBER_BY_OFFSET(int, lvl, 0x1a8) == 1);
+        self->addChild(bar, 10);
+        bars->insertObject(bar, 1);
+
+        for (int i = 0; i < bars->count(); i++) {
+            auto bar = static_cast<EditButtonBar*>(bars->objectAtIndex(i));
+            bar->goToPage(lvl->getLastBuildPageForTab(i));
+        }
+
+        // slope page
+        auto slopePages = getBarPages(static_cast<EditButtonBar*>(bars->objectAtIndex(3)));
+        static_cast<CCNode*>(bars->objectAtIndex(3))->removeFromParentAndCleanup(true);
+        bars->removeObjectAtIndex(3);
+        auto slopeArray = CCArray::create();
+        slopeArray->retain();
+
+        for (auto str : {SLOPE_TAB, "sep", SLOPE_TAB_UNLISTED})
+        {
+            CCLog("%s", str);
+            if (str == std::string("sep"))
+            {
+                auto sep = CCNode::create();
+                sep->setTag(0);
+                slopeArray->addObject(sep);
+
+                continue;
+            }
+            else if (isSlopeColor(str))
+            {
+                slopeArray->addObject(self->getCreateBtn(str, 4, true));
+                continue;
+            }
+
+            slopeArray->addObject(self->getCreateBtn(str, 4));
+        }
+
+        bar = EditButtonBar::create(slopeArray, ccp(winSize.width * 0.5 - 5, getScreenBottom() + getUnkFloat(self) - 6.f), 8, true);
+        bar->setVisible(MEMBER_BY_OFFSET(int, lvl, 0x1a8) == 3);
+        self->addChild(bar, 10);
+        bars->insertObject(bar, 3);
+
+        for (int i = 0; i < bars->count(); i++) {
+            auto bar = static_cast<EditButtonBar*>(bars->objectAtIndex(i));
+            bar->goToPage(lvl->getLastBuildPageForTab(i));
+        }
+
+        // spike page
+        auto spikePages = getBarPages(static_cast<EditButtonBar*>(bars->objectAtIndex(4)));
+        static_cast<CCNode*>(bars->objectAtIndex(4))->removeFromParentAndCleanup(true);
+        bars->removeObjectAtIndex(4);
+        auto spikeArray = CCArray::create();
+        spikeArray->retain();
+
+        for (auto str : {SPIKE_TAB, "sep", SPIKE_TAB_UNLISTED})
+        {
+            CCLog("%s", str);
+            if (str == std::string("sep"))
+            {
+                auto sep = CCNode::create();
+                sep->setTag(0);
+                spikeArray->addObject(sep);
+
+                continue;
+            }
+            else if (isColor(str))
+            {
+                spikeArray->addObject(self->getCreateBtn(str, 4, true));
+                continue;
+            }
+
+            spikeArray->addObject(self->getCreateBtn(str, 4));
+        }
+
+        bar = EditButtonBar::create(spikeArray, ccp(winSize.width * 0.5 - 5, getScreenBottom() + getUnkFloat(self) - 6.f), 8, true);
+        bar->setVisible(MEMBER_BY_OFFSET(int, lvl, 0x1a8) == 4);
+        self->addChild(bar, 10);
+        bars->insertObject(bar, 4);
+
+        for (int i = 0; i < bars->count(); i++) {
+            auto bar = static_cast<EditButtonBar*>(bars->objectAtIndex(i));
+            bar->goToPage(lvl->getLastBuildPageForTab(i));
+        }
+
+        // portal page
+        auto portalPages = getBarPages(static_cast<EditButtonBar*>(bars->objectAtIndex(5)));
+        static_cast<CCNode*>(bars->objectAtIndex(5))->removeFromParentAndCleanup(true);
+        bars->removeObjectAtIndex(5);
+        auto portalArray = CCArray::create();
+        portalArray->retain();
+
+        for (auto str : {PORTAL_TAB, "sep", PORTAL_TAB_UNLISTED})
+        {
+            CCLog("%s", str);
+            if (str == std::string("sep"))
+            {
+                auto sep = CCNode::create();
+                sep->setTag(0);
+                portalArray->addObject(sep);
+
+                continue;
+            }
+
+            portalArray->addObject(self->getCreateBtn(str, 4));
+        }
+
+        bar = EditButtonBar::create(portalArray, ccp(winSize.width * 0.5 - 5, getScreenBottom() + getUnkFloat(self) - 6.f), 8, true);
+        bar->setVisible(MEMBER_BY_OFFSET(int, lvl, 0x1a8) == 5);
+        self->addChild(bar, 10);
+        bars->insertObject(bar, 5);
+
+        for (int i = 0; i < bars->count(); i++) {
+            auto bar = static_cast<EditButtonBar*>(bars->objectAtIndex(i));
+            bar->goToPage(lvl->getLastBuildPageForTab(i));
+        }
+
+        // deco page
+        auto decoPages = getBarPages(static_cast<EditButtonBar*>(bars->objectAtIndex(6)));
+        static_cast<CCNode*>(bars->objectAtIndex(6))->removeFromParentAndCleanup(true);
+        bars->removeObjectAtIndex(6);
+        auto decoArray = CCArray::create();
+        decoArray->retain();
+
+        for (auto str : {GROUND_DECO_TAB, "sep", GROUND_DECO_TAB_UNLISTED})
+        {
+            CCLog("%s", str);
+            if (str == std::string("sep"))
+            {
+                auto sep = CCNode::create();
+                sep->setTag(0);
+                decoArray->addObject(sep);
+
+                continue;
+            }
+            else if (isGlow(str))
+            {
+                decoArray->addObject(self->getCreateBtn(str, 5));
+                continue;
+            }
+
+            decoArray->addObject(self->getCreateBtn(str, 4));
+        }
+
+        bar = EditButtonBar::create(decoArray, ccp(winSize.width * 0.5 - 5, getScreenBottom() + getUnkFloat(self) - 6.f), 8, true);
+        bar->setVisible(MEMBER_BY_OFFSET(int, lvl, 0x1a8) == 6);
+        self->addChild(bar, 10);
+        bars->insertObject(bar, 6);
+
+        for (int i = 0; i < bars->count(); i++) {
+            auto bar = static_cast<EditButtonBar*>(bars->objectAtIndex(i));
+            bar->goToPage(lvl->getLastBuildPageForTab(i));
+        }
+
+        // trigger page
+        static_cast<CCNode*>(bars->lastObject())->removeFromParentAndCleanup(true);
+        bars->removeLastObject();
+        auto triggerArray = CCArray::create();
+        triggerArray->retain();
+
+        for (auto str : {TRIGGER_TAB, "sep", TRIGGER_TAB_UNLISTED})
+        {
+            CCLog("%s", str);
+            if (str == std::string("sep"))
+            {
+                auto sep = CCNode::create();
+                sep->setTag(0);
+                triggerArray->addObject(sep);
+
+                continue;
+            }
+
+            triggerArray->addObject(self->getCreateBtn(str, 4));
+        }
+
+        bar = EditButtonBar::create(triggerArray, ccp(winSize.width * 0.5 - 5, getScreenBottom() + getUnkFloat(self) - 6.f), 8, true);
+        bar->setVisible(MEMBER_BY_OFFSET(int, lvl, 0x1a8) == 10);
+        self->addChild(bar, 10);
+        bars->addObject(bar);
+
+        for (int i = 0; i < bars->count(); i++) {
+            auto bar = static_cast<EditButtonBar*>(bars->objectAtIndex(i));
+            bar->goToPage(lvl->getLastBuildPageForTab(i));
+        }
+
+        self->selectBuildTab(MEMBER_BY_OFFSET(int, lvl, 0x1a8));
+        getCreateButtonBar(self)->goToPage(MEMBER_BY_OFFSET(int, lvl, 0x1ac));
+        self->updateCreateMenu(false);
+        MEMBER_BY_OFFSET(EditButtonBar*, self, 0x154) = static_cast<EditButtonBar*>(bars->objectAtIndex(MEMBER_BY_OFFSET(int, lvl, 0x1a8)));
 #endif
     }
 }

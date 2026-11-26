@@ -72,10 +72,6 @@ void MenuLayer::onOpenMenu(SEL_MenuHandler_1_7_compat) {
     auto haxOverlay = HaxMenu::create(this); //HaxOverlay::create(this);
     this->addChild(haxOverlay, 1000);
     this->setTouchEnabled(false);
-
-    auto obj = GameObject::create("GJ_playBtn_001.png");
-    obj->setColor(ccc3(255,0,0));
-    this->addChild(obj);
 }
 void MenuLayer::onMenuInfo(SEL_MenuHandler_1_7_compat) {
     FLAlertLayer::create(
@@ -83,11 +79,9 @@ void MenuLayer::onMenuInfo(SEL_MenuHandler_1_7_compat) {
         "Game Information",
         fmt::format(
 #if GDPS == GDPS_NEOPOINTFOUR
-            "<cg>OMNImenu</c> {}\n<cl>Geometry Dash</c> {}\n<cr>Special Thanks</c>: <cy>akqanile</c>, <cy>Hris69</c>, <cy>Pololak</c>, <cy>Nikolyas</c>, <cy>Capeling</c>, <cy>Cvolton</c>, <cy>dank_meme01</c>, <cy>prevter</c>, <cy>Thelazycat</c>, <cy>HJFod</c>, <cy>iAndyHD_3</c>\nWith love from <cy>AntiMatter</c>, <cy>RandomB</c> and <cy>nano</c> <cr><3</c>", 
-#elif GAME_VERSION > GV_1_6
-            "<cg>OMNImenu</c> {}\n<cl>Geometry Dash</c> {}\n<cr>Special Thanks</c>: <cy>akqanile</c>, <cy>Hris69</c>, <cy>Pololak</c>, <cy>Nikolyas</c>, <cy>RandomB</c>, <cy>Capeling</c>, <cy>Cvolton</c>, <cy>dank_meme01</c>, <cy>prevter</c>, <cy>Thelazycat</c>, <cy>HJFod</c>, <cy>iAndyHD_3</c>\nWith love from <cy>AntiMatter</c> and <cy>nano</c> <cr><3</c> ", // warning: some modules may be missing: floating menu icon
+            "<cg>OMNImenu</c> {}\n<cl>Geometry Dash</c> {}\n<cr>Special Thanks</c>: <cy>akqanile</c>, <cy>Hris69</c>, <cy>Pololak</c>, <cy>Nikolyas</c>, <cy>Capeling</c>, <cy>Cvolton</c>, <cy>dank_meme01</c>, <cy>prevter</c>, <cy>Thelazycat</c>, <cy>HJFod</c>, <cy>iAndyHD_3</c>, <cy>nala</c>, <cy>walkmanguy</c>\nWith love from <cy>AntiMatter</c>, <cy>RandomB</c> and <cy>nano</c> <cr><3</c>", 
 #else
-"<cg>OMNImenu</c> {}\n<cl>Geometry Dash</c> {}\n<cr>Special Thanks</c>: <cy>akqanile</c>, <cy>Hris69</c>, <cy>Pololak</c>, <cy>Nikolyas</c>, <cy>RandomB</c>, <cy>Capeling</c>, <cy>Cvolton</c>, <cy>dank_meme01</c>, <cy>prevter</c>, <cy>Thelazycat</c>, <cy>HJFod</c>, <cy>iAndyHD_3</c>\nWith love from <cy>AntiMatter</c> and <cy>nano</c> <cr><3</c>", 
+            "<cg>OMNImenu</c> {}\n<cl>Geometry Dash</c> {}\n<cr>Special Thanks</c>: <cy>akqanile</c>, <cy>Hris69</c>, <cy>Pololak</c>, <cy>Nikolyas</c>, <cy>RandomB</c>, <cy>Capeling</c>, <cy>Cvolton</c>, <cy>dank_meme01</c>, <cy>prevter</c>, <cy>Thelazycat</c>, <cy>HJFod</c>, <cy>iAndyHD_3</c>, <cy>nala</c>, <cy>walkmanguy</c> \nWith love from <cy>AntiMatter</c> and <cy>nano</c> <cr><3</c> ",
 #endif
             MENU_VERSION, READABLE_GAME_VERSION_FULL).c_str(),
         "OK",

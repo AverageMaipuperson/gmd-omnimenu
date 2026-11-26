@@ -277,3 +277,5 @@ const char* keyToFrame(int objectID);
 CCPoint getTouchLocation(CCTouch* touch);
 CCPoint getPreviousTouchLocation(CCTouch* touch);
 void setShaderProgram(CCNode*, CCGLProgram*);
+
+void setHideGrid(bool);

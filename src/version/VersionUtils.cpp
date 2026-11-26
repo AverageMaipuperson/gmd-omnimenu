@@ -1171,3 +1171,22 @@ CCDictionary* getMoveDict(EditorUI* ui)
     return MEMBER_BY_OFFSET(CCDictionary*, ui, EditorUI__m_moveDict);
 }
 #endif
+
+void setHideGrid(bool enable)
+{
+    std::vector<uint8_t> zero;
+    if (enable)
+        zero = {0x0, 0x23};
+    else
+        zero = {0x96, 0x23};
+
+    DobbyCodePatch((void*)get_address(grid_setup), zero.data(), 2);
+
+    DobbyCodePatch((void*)get_address(grid_vertical_line), zero.data(), 2);
+    DobbyCodePatch((void*)get_address(grid_horizontal_line), zero.data(), 2);
+
+#if GAME_VERSION != GV_1_5
+    DobbyCodePatch((void*)get_address(grid_horizontal_line2), zero.data(), 2);
+    DobbyCodePatch((void*)get_address(grid_vertical_line2), zero.data(), 2);
+#endif
+}

@@ -8,14 +8,10 @@
 #define F_audio_start \
     HaxManager& hax = HaxManager::sharedState();\
     auto SAE = CocosDenshion::SimpleAudioEngine::sharedEngine();\
-    if (!hax.areWeInPlayLayer) return;\
-    hax.areWeInPlayLayer = false;
 
 #define F_audio_start2 \
     HaxManager& hax = HaxManager::sharedState();\
     auto SAE = CocosDenshion::SimpleAudioEngine::sharedEngine();\
-    if (!hax.areWeInPlayLayer) return false;\
-    hax.areWeInPlayLayer = false;
 
 #define F_audio_end \
     hax.areWeInPlayLayer = hax.mbfEnabled; // hax.getModuleEnabled(ModuleID::MUSIC_BUG_FIX);
@@ -272,12 +268,29 @@ void PlayLayer_delayedResetLevel(PlayLayer* self) {
 void (*TRAM_PlayLayer_togglePracticeMode)(PlayLayer* self, bool toggle);
 void PlayLayer_togglePracticeMode(PlayLayer* self, bool toggle) {
     HaxManager& hax = HaxManager::sharedState();
-    if (!hax.getModuleEnabled(ModuleID::PRACTICE_MUSIC_HACK) && hax.areWeInPlayLayer) {
+    auto sae = CocosDenshion::SimpleAudioEngine::sharedEngine();
+    if (!hax.getModuleEnabled(ModuleID::PRACTICE_MUSIC_HACK)) {
         if (toggle) {
-            F_stopBackgroundMusic();
-            F_playBackgroundMusic("StayInsideMe.mp3", true);
+            sae->stopBackgroundMusic();
+            sae->playBackgroundMusic("StayInsideMe.mp3", true);
         } else 
-            F_stopBackgroundMusic();
+            sae->stopBackgroundMusic();
+    }
+    else
+    {
+        sae->stopBackgroundMusic();
+        sae->playBackgroundMusic(
+            LevelTools::getAudioFileName(getPlayLayerLevel(self)->m_nAudioTrack), false
+        );
+
+        auto player = getPlayer();
+
+#if GAME_VERSION < GV_1_7
+        auto seekTime = player->getPositionX() / 311.58f;
+#else
+        auto seekTime = self->timeForXPos(player->getPositionX(), true);
+#endif
+        sae->setBackgroundMusicTime(seekTime);
     }
     TRAM_PlayLayer_togglePracticeMode(self, toggle);
     if (hax.spSwitcherParent) {
@@ -363,44 +376,40 @@ void PlayLayer::resetLevelLogic(PlayLayer* self) {
     }
 
 // #ifdef USE_MINIAUDIO
-    if (hax.areWeInPlayLayer) {
-        if ((!getPlayLayerPractice(self) || hax.getModuleEnabled(ModuleID::PRACTICE_MUSIC_HACK))) {
-            float seekTime = 0;
-            CCPoint startPos = getStartPos(self);
-            // CCLog("%f %f", startPos.x, startPos.y);
-            // CCLog("%f", self->timeForXPos(startPos.x, true));
-    #if GAME_VERSION < GV_1_7
-            seekTime = startPos.x / 311.58f;
-    #else
-            seekTime = self->timeForXPos(startPos.x, true);
-    #endif
-            if (lastCheckpoint != nullptr) {
-                if (hax.hitboxLayer) {
-                    hax.hitboxLayer->setScaleX(getCheckpointFlipped(lastCheckpoint) ? -1 : 1);    
-                }
-#if GAME_VERSION < GV_1_8
-                CCPoint lastCheckpointPos = getCheckpointPosition(lastCheckpoint);
+    auto sae = CocosDenshion::SimpleAudioEngine::sharedEngine();
+    if ((!getPlayLayerPractice(self) || hax.getModuleEnabled(ModuleID::PRACTICE_MUSIC_HACK))) {
+        float seekTime = 0;
+        CCPoint startPos = getStartPos(self);
+        // CCLog("%f %f", startPos.x, startPos.y);
+        // CCLog("%f", self->timeForXPos(startPos.x, true));
+#if GAME_VERSION < GV_1_7
+        seekTime = startPos.x / 311.58f;
 #else
-                CCPoint lastCheckpointPos = getCheckpointPosition01(lastCheckpoint);
+        seekTime = self->timeForXPos(startPos.x, true);
 #endif
-    #if GAME_VERSION < GV_1_7
-                seekTime = lastCheckpointPos.x / 311.58f;
-    #else
-                seekTime = self->timeForXPos(lastCheckpointPos.x, true);
-    #endif
+        if (lastCheckpoint != nullptr) {
+            if (hax.hitboxLayer) {
+                hax.hitboxLayer->setScaleX(getCheckpointFlipped(lastCheckpoint) ? -1 : 1);    
             }
-            if (F_isBackgroundMusicPlaying()) {
-                F_setBackgroundMusicTime(seekTime);
-                F_resumeBackgroundMusic();
-            } else {
-                F_playBackgroundMusic(
-                    LevelTools::getAudioFileName(getPlayLayerLevel(self)->m_nAudioTrack), false
-                );
-                F_setBackgroundMusicTime(seekTime);
-            }
-        } else if (getPlayLayerPractice(self)) {
-            F_resumeBackgroundMusic();
+#if GAME_VERSION < GV_1_8
+            CCPoint lastCheckpointPos = getCheckpointPosition(lastCheckpoint);
+#else
+            CCPoint lastCheckpointPos = getCheckpointPosition01(lastCheckpoint);
+#endif
+#if GAME_VERSION < GV_1_7
+            seekTime = lastCheckpointPos.x / 311.58f;
+#else
+            seekTime = self->timeForXPos(lastCheckpointPos.x, true);
+#endif
         }
+
+        sae->playBackgroundMusic(
+            LevelTools::getAudioFileName(getPlayLayerLevel(self)->m_nAudioTrack), false
+        );
+        sae->setBackgroundMusicTime(seekTime);
+        CCLog("DON'T PLAY THE PRACTICE MUSIC, DONT' RESET THE PITCH.");
+    } else if (getPlayLayerPractice(self)) {
+        sae->resumeBackgroundMusic();
     }
 // #else
 //     if (hax.getModuleEnabled(ModuleID::PRACTICE_MUSIC_HACK) && getPlayLayerPractice(self)) {
@@ -683,6 +692,13 @@ void PlayLayer_update(PlayLayer* self, float dt) {
     if (hax.frameCount > 0 && !hax.completed) {
         hax.noclipAccuracy = static_cast<float>(hax.frameCount - hax.deadFrames) / static_cast<float>(hax.frameCount) * 100;
     }
+#if GAME_VERSION >= GV_1_8
+    if (hax.getModuleEnabled(ModuleID::NO_DEATH_EFFECT))
+    {
+        if (getPlayer()->getOpacity() != 255) getPlayer()->setOpacity(255);
+        if (getPlayer2()->getOpacity() != 255) getPlayer2()->setOpacity(255);
+    }
+#endif
 }
 
 HitboxLayer* HitboxLayer::create(PlayLayer* self) {
@@ -741,6 +757,30 @@ void drawRect(PlayLayer* layer, CCRect rect) {
         )
     );
 }
+
+CCPoint rotatePoint(CCPoint point, CCPoint center, float degrees)
+{
+    auto radians = -CC_DEGREES_TO_RADIANS(degrees);
+    auto c = cosf(radians);
+    auto s = sinf(radians);
+
+    return ccp(
+        center.x + point.x * c - point.y * s,
+        center.y + point.x * s + point.y * c
+    );
+}
+
+CCPoint rotatePoint(CCPoint point, float degrees)
+{
+    float radians = -CC_DEGREES_TO_RADIANS(degrees);
+    float c = cosf(radians);
+    float s = sinf(radians);
+
+    return ccp(
+        point.x * c - point.y * s,
+        point.x * s + point.y * c
+    );
+}
 #endif
 
 void HitboxLayer::draw() {
@@ -764,7 +804,7 @@ void HitboxLayer::draw() {
     #define _getObjectRect(obj) obj->getObjectRect();
     #define _getObjectRectFF(obj, scaleX, scaleY) obj->getObjectRect(scaleX, scaleY);
 #endif
-    if (player) {
+    if (player && !hax.editorFPL) {
         auto playerRect = _getObjectRect(player);
         auto playerRect2 = _getObjectRectFF(player, 0.3, 0.3);
         // CCLog("%f %f %f %f", playerRect.getMinX(), playerRect.getMinY(), playerRect.getMaxX(), playerRect.getMaxY());
@@ -773,6 +813,19 @@ void HitboxLayer::draw() {
         ccDrawColor4B(0, 0, 255, 255);
         drawRect(parent, playerRect2);
     }
+
+#if GAME_VERSION >= GV_1_8
+    player = getPlayer2(parent);
+    if (player && !hax.editorFPL) {
+        auto playerRect = _getObjectRect(player);
+        auto playerRect2 = _getObjectRectFF(player, 0.3, 0.3);
+        // CCLog("%f %f %f %f", playerRect.getMinX(), playerRect.getMinY(), playerRect.getMaxX(), playerRect.getMaxY());
+        ccDrawColor4B(255, 0, 0, 255);
+        drawRect(parent, playerRect);
+        ccDrawColor4B(0, 0, 255, 255);
+        drawRect(parent, playerRect2);
+    }
+#endif
 
     auto winSize = CCDirector::sharedDirector()->getWinSize();
     auto bottomLeft = getCameraPos(parent);
@@ -790,6 +843,8 @@ void HitboxLayer::draw() {
         for (int j = 0; j < section->count(); j++) {
             auto object = static_cast<GameObject*>(section->objectAtIndex(j));
             auto rect = _getObjectRect(object);
+
+            CCLog ("width: %.2f, height: %.2f", rect.size.width, rect.size.height);
 #if GAME_VERSION < GV_1_7
             if (CCRect::CCRectGetMaxY(rect) < bottomLeft.y) continue;
             if (CCRect::CCRectGetMinY(rect) > topRight.y) continue;
@@ -851,9 +906,72 @@ void HitboxLayer::draw() {
             #if GAME_VERSION >= GV_1_7
                 case GameObjectType::SpeedPortal:
             #endif
+            #if GAME_VERSION >= GV_1_8
+                case GameObjectType::DualPortal:
+                case GameObjectType::UndualPortal:
+            #endif
                     ccDrawColor4B(0, 255, 0, 255);
                     drawRect(parent, object->getObjectRect());
                     break;
+            #if GAME_VERSION >= GV_1_8
+                case GameObjectType::Slope:
+                {
+                    auto rect = object->getObjectRect();
+                    auto center = ccp(
+                        rect.origin.x + rect.size.width / 2,
+                        rect.origin.y + rect.size.height / 2
+                    );
+
+                    auto pos = getRealPosition(object);
+                    auto rot = object->getRotation();
+                    auto w = rect.size.width;
+                    auto h = rect.size.height;
+                    auto flipX = object->isFlipX();
+                    auto flipY = object->isFlipY();
+                    auto anchor = object->getAnchorPoint();
+
+                    // thanks chatgpt for fixing this bullshit
+                    auto angle = fmodf(fabsf(rot), 180.f);
+                    if (fabsf(angle - 90.f) < .01f)
+                        std::swap(w, h);
+
+                    CCPoint local[] = {
+                        ccp(-w / 2, -h / 2),
+                        ccp( w / 2, -h / 2),
+                        ccp( w / 2,  h / 2),
+                    };
+
+                    CCPoint points[3];
+                    for (int i = 0; i < 3; ++i)
+                    {
+                        auto point = local[i];
+
+                        if (flipX) 
+                            point.x *= -1;
+                        if (flipY) 
+                            point.y *= -1;
+
+                        auto offset = ccp(
+                            (anchor.x - 0.5f) * w,
+                            (anchor.y - 0.5f) * h
+                        );
+
+                        auto rotated = rotatePoint(ccp(
+                            point.x - offset.x,
+                            point.y - offset.y
+                        ), rot);
+
+                        points[i] = ccp(
+                            pos.x + rotated.x - bottomLeft.x,
+                            pos.y + rotated.y - bottomLeft.y
+                        );
+                    }
+
+                    ccDrawColor4B(0, 0, 255, 255);
+                    ccDrawPoly(points, 3, true);
+                    break;
+                }
+            #endif
             }
         }
     }
@@ -995,6 +1113,7 @@ void (*TRAM_PlayLayer_pauseGame)(PlayLayer* self);
 void PlayLayer_pauseGame(PlayLayer* self) {
     TRAM_PlayLayer_pauseGame(self);
     HaxManager& hax = HaxManager::sharedState();
+    hax.editorFPL = false;
     F_pauseBackgroundMusic();
 }
 void (*TRAM_PlayLayer_resume)(PlayLayer* self);

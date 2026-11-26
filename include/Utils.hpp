@@ -23,3 +23,4 @@ std::vector<GameObject*> filterObjects(std::vector<GameObject*> arr, std::unorde
 
 template <typename T>
 std::vector<T> arrayToVec(CCArray* arr);
+void setChannelsPitch(float pitch);

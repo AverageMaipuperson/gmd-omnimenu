@@ -17,10 +17,6 @@ HaxButton* HaxButton::create() {
     return nullptr;
 }
 
-bool vectorHasMoved(const CCPoint& vector, float threshold) {
-    return (ccpLengthSQ(vector) < threshold);
-}
-
 void HaxButton::onOpenMenu(CCObject*) {
     auto haxOverlay = HaxMenu::create(this); //HaxOverlay::create(this);
     haxOverlay->setOpacity(105);
@@ -56,6 +52,13 @@ void HaxButton::resetVisibility() {
 }
 
 bool HaxButton::init() {
+    CCLayer::init();
+    auto director = CCDirector::sharedDirector();
+    auto dispatcher = director->getTouchDispatcher();
+    
+    dispatcher->setForcePrio(true);
+    dispatcher->setTargetPrio(0x80000002);
+
     CCSprite* menuSpr = CCSprite::create("OMNImenu_btn.png");
     m_sSprite = CCMenuItemSpriteExtra::create(menuSpr, menuSpr, this, menu_selector(HaxButton::onOpenMenu));
     auto menu = CCMenu::create(m_sSprite, NULL);
@@ -63,7 +66,6 @@ bool HaxButton::init() {
     m_sMenu = menu;
     m_sMenu->retain();
     this->scheduleUpdate();
-    this->onEnter();     
     m_movable = true;   
     // auto dispatcher = CCDirector::sharedDirector()->getTouchDispatcher();
     // dispatcher->addTargetedDelegate(menu, INT_MIN, true); 
@@ -166,10 +168,10 @@ void HaxButton::ccTouchEnded(CCTouch* touch, CCEvent* event) {
     CCPoint vector = ccpSub(location, m_start);
 
 #if GAME_VERSION >= GV_1_7
-    if ((rect.containsPoint(localPos) && m_sMenu->isEnabled()) || vectorHasMoved(vector, 100)) {
+    if ((rect.containsPoint(localPos) && m_sMenu->isEnabled()) && ccpLengthSQ(vector) < 100) {
         onOpenMenu(nullptr);
 #else
-    if ((CCRect::CCRectContainsPoint(rect, localPos) && m_sMenu->isEnabled()) || vectorHasMoved(vector, 100)) {
+    if ((CCRect::CCRectContainsPoint(rect, localPos) && m_sMenu->isEnabled()) && ccpLengthSQ(vector) < 100) {
         m_sSprite->activate();
 #endif
     }

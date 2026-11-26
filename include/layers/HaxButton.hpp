@@ -10,17 +10,25 @@ public:
     bool m_bMoved;
     bool m_movable;
     CCPoint m_start;
+
     static HaxButton* create();
-    virtual bool init();
+    bool init();
+
     void onOpenMenu(CCObject*);
     void onSceneTransition();
     void resetVisibility();
     void fade(bool);
-    virtual bool ccTouchBegan(CCTouch*, CCEvent*) override;
-    virtual void ccTouchEnded(CCTouch*, CCEvent*) override;
-    virtual void ccTouchMoved(CCTouch*, CCEvent*) override;
     void setup();
     CCPoint clamp(CCPoint);
     void update(float dt){}
+    
+    virtual bool ccTouchBegan(CCTouch*, CCEvent*);
+    virtual void ccTouchEnded(CCTouch*, CCEvent*);
+    virtual void ccTouchMoved(CCTouch*, CCEvent*);
+    virtual void registerWithTouchDispatcher()
+    {
+        auto dispatcher = CCDirector::sharedDirector()->getTouchDispatcher();
+        dispatcher->addTargetedDelegate(this, 0x80000003, true);
+    }
 };
 #define HAX_BUTTON_TAG 83647364

@@ -40,4 +40,7 @@ public:
     cocos2d::CCArray* objectsInRect(cocos2d::CCRect);
     void reorderObjectSection(GameObject* obj);
     int getPlayerState() const;
+#if GAME_VERSION > GV_1_7
+    cocos2d::CCRect getObjectRect(GameObject* obj, bool);
+#endif
 };

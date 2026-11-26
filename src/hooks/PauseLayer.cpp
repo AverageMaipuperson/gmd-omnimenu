@@ -70,6 +70,8 @@ void SpeedhackInput::textChanged(CCTextInputNode* node) {
         hax.timeScale = value;
         if (hax.timeScale != 1) hax.setCheating(true);
         CCDirector::sharedDirector()->getScheduler()->setTimeScale(hax.timeScale);
+        if (hax.getModuleEnabled(ModuleID::SPEEDHACK_MUSIC))
+            setChannelsPitch(hax.timeScale);
     }
 }
 
@@ -223,8 +225,12 @@ void PauseLayer_onRestart(PauseLayer* self) {
 
 void (*TRAM_PauseLayer_onEdit)(PauseLayer* self SEL_MenuHandler_1_7_compat2);
 void PauseLayer_onEdit(PauseLayer* self SEL_MenuHandler_1_7_compat2) {
-    CCLog("PauseLayer::onEdit");
     HaxManager& hax = HaxManager::sharedState();
+    if (hax.getModuleEnabled(ModuleID::SHOW_HITBOXES))
+    {
+        hax.editorFPL = true;
+    }
+    CCLog("PauseLayer::onEdit");
     hax.mbfEnabled = hax.getModuleEnabled(ModuleID::MUSIC_BUG_FIX);
     hax.areWeInPlayLayer = false;
     TRAM_PauseLayer_onEdit(self sender_param_1_7);

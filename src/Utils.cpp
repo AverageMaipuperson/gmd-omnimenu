@@ -411,3 +411,11 @@ void setIntForKey(int value, const char* key) {
     dict->setObject(strValue, keyStr);
 }
 #endif
+
+void setChannelsPitch(float pitch)
+{
+    auto& hax = HaxManager::sharedState();
+
+    hax.sfxGroup->setPitch(pitch);
+    hax.bgmGroup->setPitch(pitch);
+}

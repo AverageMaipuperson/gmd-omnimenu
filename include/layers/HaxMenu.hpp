@@ -32,7 +32,8 @@ public:
     std::vector<Segment> lines;
     bool m_show = false;
 
-    static Branch* create() {
+    static Branch* create()
+    {
         auto ret = new Branch();
         if (ret && ret->init()) {
             ret->autorelease();
@@ -47,7 +48,8 @@ public:
         return true;
     }
 
-    virtual void draw() override {
+    virtual void draw()
+    {
         CCNode::draw();
         if (!this->isVisible() || lines.empty()) return;
 
@@ -118,7 +120,7 @@ protected:
 #endif
 
     CCNode* leftParent;
-    CCNode* rightParent;
+    CustomScrollLayer* rightParent;
     CCLayer* referrer;
     CCArray* catButtons;
     CCMenu* catMenu;
