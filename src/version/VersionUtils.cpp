@@ -381,8 +381,6 @@ void setZoomBypass(bool enable) {
         );
     }
 }
-#else
-void setZoomBypass(bool enable){}
 #endif
 void setEditButton(bool enable) {
     if (enable) {
