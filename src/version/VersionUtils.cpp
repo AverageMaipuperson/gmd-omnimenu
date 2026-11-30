@@ -359,7 +359,7 @@ void setZoomBypass(bool enable) {
         );
     }
 }
-#elif GAME_VERSION < GV_1_8
+#else
 void setZoomBypass(bool enable) {
     if (enable) {
         DobbyCodePatch(
