@@ -29,6 +29,7 @@
 #include "fmod/fmod.h"
 #include "fmod/fmod.hpp"
 #include "fmod/fmod_android.h"
+#include "LevelEditorLayer.hpp"
 
 enum class CheatIndicatorColor {
     Green,
@@ -284,6 +285,7 @@ public:
     std::vector<EditButtonBar*> createTabs;
     bool editorFPL;
     bool menuOn;
+    LevelEditorLayer* lel;
 
     FMOD::System* fmodSystem = nullptr;
     FMOD::Channel* bgmChannel = nullptr;
@@ -958,17 +960,14 @@ private:
             false, ModuleCategory::Visual, [](bool _){});
 
 
-
+#if GAME_VERSION < GV_1_8
         // 16k fix code: https://github.com/cierra-kb/legacy-starry-sky/blob/main/src/modules/editor.cpp
         modules[ModuleID::_16K_FIX] = Module(
             "16k_fix",
             "16K Fix (Read Desc)", 
-#if GAME_VERSION < GV_1_8
             "Fixes a bug where only 16,384 objects can render in the editor by culling the objects. (module by akqanile/Adelfa)\nNOTE: this can be potentially incompatible with vanilla layering, and makes the editor way laggier on dense levels.", 
-#else
-            "Fixes a bug where only 16,384 objects can render in the editor by culling the objects. (module by akqanile/Adelfa)\nNOTE: this can be potentially incompatible with vanilla layering, and makes the editor way laggier on dense levels. Editor playtesting might also break if you turn on this option.",
-#endif
             false, ModuleCategory::Editor, [](bool _){});
+#endif
 #if GAME_VERSION < GV_1_8
         modules[ModuleID::AUDIO_PLAYBACK] = Module(
             "audio_playback",

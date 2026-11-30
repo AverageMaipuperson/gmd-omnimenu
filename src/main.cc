@@ -35,7 +35,7 @@ int main() {
         ).data(), 2
     );
 #endif
-
+/*
 #if GAME_VERSION > GV_1_7
     DobbyCodePatch(
         reinterpret_cast<void*>(get_address(lel_unschedule_update)),
@@ -51,4 +51,5 @@ int main() {
         ).data(), 4
     );
 #endif
+*/
 }

@@ -136,9 +136,9 @@ void LevelEditorLayer_update(LevelEditorLayer* self, float dt) {
 
 bool (*TRAM_LevelEditorLayer_init)(LevelEditorLayer* self, GJGameLevel* level);
 bool LevelEditorLayer_init(LevelEditorLayer* self, GJGameLevel* level) {
-    g_levelEditorLayer = self;
-
     HaxManager& hax = HaxManager::sharedState();
+    hax.lel = self;
+
     if (hax.getModuleEnabled(ModuleID::OBJECT_LIMIT_BYPASS)) {
         if (hax.getModuleEnabled(ModuleID::_16K_FIX))
             setObjectLimit(2147483646);
@@ -186,11 +186,11 @@ bool LevelEditorLayer_init(LevelEditorLayer* self, GJGameLevel* level) {
     editorObject->setAudioTrack(level->m_nAudioTrack);
 #endif
 
-    self->scheduleUpdate();
-
     return true;
 }
 
+// unused unless 16k fix is needed for 1.8 again
+/*
 #if GAME_VERSION >= GV_1_8
 void (*t_LevelEditorLayer_update)(LevelEditorLayer*, float);
 void LevelEditorLayer_update_H(LevelEditorLayer* self, float dt)
@@ -205,6 +205,7 @@ void LevelEditorLayer_update_H(LevelEditorLayer* self, float dt)
         LevelEditorLayer_update(self, dt);
 }
 #endif
+*/
 
 void (*TRAM_LevelEditorLayer_createObjectsFromSetup)(LevelEditorLayer* self, std::string str);
 void LevelEditorLayer_createObjectsFromSetup(LevelEditorLayer* self, std::string str) {
@@ -694,9 +695,11 @@ void LevelEditorLayer_om() {
     Omni::hook("_ZN16LevelEditorLayer22createObjectsFromSetupESs",
         reinterpret_cast<void*>(LevelEditorLayer_createObjectsFromSetup),
         reinterpret_cast<void**>(&TRAM_LevelEditorLayer_createObjectsFromSetup));
+/*
 #if GAME_VERSION > GV_1_7
     Omni::hook("_ZN16LevelEditorLayer6updateEf",
         reinterpret_cast<void*>(LevelEditorLayer_update_H),
         reinterpret_cast<void**>(&t_LevelEditorLayer_update));
 #endif
+*/
 }

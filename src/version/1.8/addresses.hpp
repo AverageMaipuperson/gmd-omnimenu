@@ -146,8 +146,8 @@
 /**/ #define place_y_max                    0x1dddd8 /**/ // EditorUI::onCreateObject - 00 E0 C4 44
 /**/ #define place_x_min                    0x1dddcc /**/ // EditorUI::onCreateObject - 00 80 9D 43
 /**/ #define place_y_min                    0x1dddd0 /**/ // EditorUI::onCreateObject - 00 00 D2 42
-// /**/ #define zoom_bypass_max                0x19BE9E /**/ // EditorUI::zoomGameLayer
-// /**/ #define zoom_bypass_min                0x19BEB0 /**/ // EditorUI::zoomGameLayer
+/**/ #define zoom_bypass_max                0x1d78a0 /**/ // EditorUI::zoomGameLayer
+/**/ #define zoom_bypass_min                0x1d78b2 /**/ // EditorUI::zoomGameLayer
 
 /**/ #define grid_setup                     0x1d01ae /**/ // DrawGridLayer::draw - movs r3,#0x96
 /**/ #define grid_vertical_line             0x1d031e /**/ // DrawGridLayer::draw - movs r3,#0x96
