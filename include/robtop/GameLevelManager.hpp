@@ -20,6 +20,7 @@ public:
     void saveLevel(GJGameLevel*);
     bool getBoolForKey(const char* key);
     void setBoolForKey(bool, const char* key);
+    int getIntForKey(char const* key);
     void updateUserScore();
     void getLeaderboardScores(char const*);
     cocos2d::CCArray* getStoredOnlineLevels(char const*);

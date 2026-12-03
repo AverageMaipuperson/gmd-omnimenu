@@ -49,6 +49,9 @@ enum ModuleID {
     AUTO_BACKUP,
     AUTO_SAFE_MODE,
     RGB_COLOR_INPUTS, // Better Color Inputs
+#if GDPS == NALAS_1_8_GDPS
+    BETTER_SONG_NAVIGATION,
+#endif
     CATEGORIZED_OBJECTS,
     CHARACTER_FILTER_BYPASS,
     CHEAT_INDICATOR,
@@ -286,6 +289,8 @@ public:
     bool editorFPL;
     bool menuOn;
     LevelEditorLayer* lel;
+    CCMenuItemSpriteExtra* nextSongBtn;
+    CCMenuItemSpriteExtra* prevSongBtn;
 
     FMOD::System* fmodSystem = nullptr;
     FMOD::Channel* bgmChannel = nullptr;
@@ -992,6 +997,13 @@ private:
                     else setDecimals('1');
                 }
             });
+#if GDPS == NALAS_1_8_GDPS
+        modules[ModuleID::BETTER_SONG_NAVIGATION] = Module(
+            "better_song_navigation",
+            "Better Song Navigation", 
+            "Allows you to advance by 10 songs in song selection.", 
+            false, ModuleCategory::Editor, [](bool _){});
+#endif
 #if GAME_VERSION < GV_1_7
         modules[ModuleID::CATEGORIZED_OBJECTS] = Module(
             "categorized_objects",

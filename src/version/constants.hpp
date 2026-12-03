@@ -12,11 +12,11 @@
 #define FORCE_AUTO_SAFE_MODE // Comment this out to disable force auto safe mode
 #define PING_SPOOFING // Comment this out to disable Pig Spoofing (brutal)
 // #define STAR_RATED_LEVELS_GRANT_COINS // Uncomment this to enable star rated levels granting secret coins even in Force Auto Safe Mode (1.6+)
-#define GDPS GDPS_NONE // Possible values: GDPS_NONE, GDPS_NEOPOINTFOUR, GDPS_1_7 (1.7 GDPS by Aricco) and BANANA_GDPS
+#define GDPS GDPS_NONE // Possible values: GDPS_NONE, GDPS_NEOPOINTFOUR, GDPS_1_7 (1.7 GDPS by Aricco), BANANA_GDPS and NALAS_1_8_GDPS
 // #define EXTRA_COLORS // Uncomment this to enable extra colors (1.3 and 1.4 only)
 #define NUMBER_OF_BACKUPS 5 // Change this to modify the amount of available backups per game version
 
-#if GDPS == GDPS_NONE
+#if GDPS == GDPS_NONE || GDPS == NALAS_1_8_GDPS || GDPS == BANANA_GDPS
     // You have to replace both of these if necessary
     #define JAVA_PATH_MAIN "com/robtopx/geometryjump"
     #define JAVA_PATH_MAIN_JNI_HOOK com_robtopx_geometryjump
@@ -26,9 +26,6 @@
 #elif GDPS == GDPS_NEOPOINTFOUR
     #define JAVA_PATH_MAIN "com/cynigdx/onepointfour"
     #define JAVA_PATH_MAIN_JNI_HOOK com_cynigdx_onepointfour
-#elif GDPS == BANANA_GDPS
-    #define JAVA_PATH_MAIN "com/pobtorx/geometrydash"
-    #define JAVA_PATH_MAIN_JNI_HOOK com_pobtorx_geometrydash
 #else
     #error "Unknown GDPS"
 #endif

@@ -71,6 +71,9 @@
 #include "hooks/CCCircleWave.cpp"
 #endif
 #include "hooks/LoadingLayer.cpp"
+#if GDPS == NALAS_1_8_GDPS
+#include "hooks/Nalas1p8/songs.cpp"
+#endif
 
 void initialize_hooks() {
     PlayLayer_om();
@@ -149,4 +152,7 @@ void initialize_hooks() {
     CCCircleWave_om();
 #endif
     LoadingLayer_om();
+#if GDPS == NALAS_1_8_GDPS
+    Nalas1p8_om();
+#endif
 }

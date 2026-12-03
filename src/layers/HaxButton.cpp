@@ -22,8 +22,10 @@ void HaxButton::onOpenMenu(CCObject*) {
     haxOverlay->setOpacity(105);
 #if GAME_VERSION > GV_1_6
     AppDelegate::get()->getScenePointer()->addChild(haxOverlay, 10);
+    // haxOverlay->_setZOrder(AppDelegate::get()->getScenePointer()->getZOrder() + 1);
 #else
     CCDirector::sharedDirector()->getRunningScene()->addChild(haxOverlay, 10);
+    // haxOverlay->_setZOrder(CCDirector::sharedDirector()->getRunningScene()->getZOrder() + 1);
 #endif
     m_sMenu->setEnabled(false);
     m_sMenu->setVisible(false);

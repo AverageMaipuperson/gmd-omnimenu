@@ -11,13 +11,16 @@ public:
     using Callback = std::function<void(CCObject*)>;
 
     static CCMenuItem* create(CCMenuItem* wrapper, const Callback& callback);
-    static CCMenuItem* createWithSprite(CCNode*, CCNode*, CCNode*, const Callback&);
-    static CCMenuItem* createWithSprite(CCNode*, CCNode*, const Callback&);
-    static CCMenuItem* createWithSprite(CCNode*, const Callback&);
-    static CCMenuItem* createWithLabel(CCNode*, const Callback&);
-    static CCMenuItem* createWithSpriteExtra(CCNode*, CCNode*, const Callback&);
-    static CCMenuItem* createWithSpriteExtra(CCNode*, const Callback&);
-    static CCMenuItem* createWithToggler(CCNode*, CCNode*, const Callback&);
+    static CCMenuItemSprite* createWithSprite(CCNode*, CCNode*, CCNode*, const Callback&);
+    static CCMenuItemSprite* createWithSprite(CCNode*, CCNode*, const Callback&);
+    static CCMenuItemSprite* createWithSprite(CCNode*, const Callback&);
+    static CCMenuItemLabel* createWithLabel(CCNode*, const Callback&);
+    static CCMenuItemSpriteExtra* createWithSpriteExtra(CCNode*, CCNode*, const Callback&);
+    static CCMenuItemSpriteExtra* createWithSpriteExtra(CCNode*, const Callback&);
+    static CCMenuItemToggler* createWithToggler(CCNode*, CCNode*, const Callback&);
+
+    static Callback getTarget(CCMenuItem* wrapper);
+    static void setTarget(CCMenuItem* wrapper, const Callback& callback);
 
     void callback(CCObject*);
 

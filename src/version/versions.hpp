@@ -12,3 +12,4 @@
 #define GDPS_NEOPOINTFOUR 1
 #define GDPS_1_7 2
 #define BANANA_GDPS 3
+#define NALAS_1_8_GDPS 4
